@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#121212">
+    <meta name="description" content="뽀모도로 타이머 앱 - 목표 달성을 위한 집중 시간 관리">
+
+    <!-- iOS PWA 설정 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FOCUS">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icon-167.png">
+
+    <title>뽀모도로 타이머</title>
+    <link rel="stylesheet" href="styles.css?v=5">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <!-- 홈/목표 설정 화면 -->
+    <div id="goalScreen" class="screen active">
+        <div class="container">
+            <h1 class="app-title">◎ FOCUS</h1>
+
+            <div class="form-group">
+                <input type="text" id="goalInput" placeholder="목표를 입력하세요" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <select id="categorySelect">
+                    <option value="study">◆ 학습</option>
+                    <option value="work">■ 업무</option>
+                    <option value="exercise">▲ 운동</option>
+                    <option value="reading">▣ 독서</option>
+                    <option value="hobby">◉ 취미</option>
+                    <option value="other">● 기타</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <div class="preset-buttons">
+                    <button class="preset-btn active" data-work="25" data-break="5">
+                        <div class="preset-time">25</div>
+                    </button>
+                    <button class="preset-btn" data-work="50" data-break="10">
+                        <div class="preset-time">50</div>
+                    </button>
+                    <button class="preset-btn" data-work="15" data-break="3">
+                        <div class="preset-time">15</div>
+                    </button>
+                </div>
+            </div>
+
+            <button id="startBtn" class="primary-btn">▶</button>
+
+            <nav class="bottom-nav">
+                <button class="nav-btn active" data-screen="goalScreen" title="홈">
+                    <span class="nav-icon">◎</span>
+                </button>
+                <button class="nav-btn" data-screen="historyScreen" title="기록">
+                    <span class="nav-icon">◈</span>
+                </button>
+                <button class="nav-btn" data-screen="statsScreen" title="통계">
+                    <span class="nav-icon">◉</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- 타이머 실행 화면 -->
+    <div id="timerScreen" class="screen">
+        <div class="container timer-container">
+            <button id="backToGoal" class="back-btn" title="뒤로">←</button>
+
+            <div class="current-goal">
+                <div id="currentGoalText" class="goal-text"></div>
+                <div id="currentCategory" class="category-badge"></div>
+            </div>
+
+            <div class="timer-display">
+                <svg class="progress-ring" width="340" height="340" viewBox="0 0 340 340">
+                    <defs>
+                        <!-- 배경 링 그라데이션 -->
+                        <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#2C2C2C;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#1E1E1E;stop-opacity:1" />
+                        </linearGradient>
+
+                        <!-- 프로그레스 링 그라데이션 -->
+                        <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#4A90E2;stop-opacity:1" />
+                            <stop offset="50%" style="stop-color:#50C9C3;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#6BCF7F;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <circle class="progress-ring-bg" cx="170" cy="170" r="150" stroke="url(#bgGradient)"></circle>
+                    <circle class="progress-ring-circle" cx="170" cy="170" r="150" stroke="url(#progressGradient)"></circle>
+                </svg>
+                <div class="timer-text">
+                    <div id="timerMinutes">25</div>
+                    <div class="timer-colon">:</div>
+                    <div id="timerSeconds">00</div>
+                </div>
+            </div>
+
+            <div class="timer-controls">
+                <button id="pauseBtn" class="control-btn" title="일시정지">
+                    <span class="btn-icon">‖</span>
+                </button>
+                <button id="resumeBtn" class="control-btn hidden" title="재개">
+                    <span class="btn-icon">▶</span>
+                </button>
+                <button id="stopBtn" class="control-btn danger" title="중단">
+                    <span class="btn-icon">■</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 달성도 입력 화면 -->
+    <div id="achievementScreen" class="screen">
+        <div class="container">
+            <h2 class="screen-title">✓</h2>
+
+            <div class="completed-goal">
+                <div id="completedGoalText" class="goal-text"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="achievementSlider"><span id="achievementValue">50</span>%</label>
+                <input type="range" id="achievementSlider" min="0" max="100" value="50" step="10">
+            </div>
+
+            <div class="form-group">
+                <textarea id="memoInput" placeholder="메모 (선택)" rows="4"></textarea>
+            </div>
+
+            <button id="saveAchievementBtn" class="primary-btn">✓</button>
+        </div>
+    </div>
+
+    <!-- 히스토리 화면 -->
+    <div id="historyScreen" class="screen">
+        <div class="container">
+            <h2 class="screen-title">◈ HISTORY</h2>
+
+            <div class="filter-bar">
+                <select id="categoryFilter">
+                    <option value="all">◇ 전체</option>
+                    <option value="study">◆ 학습</option>
+                    <option value="work">■ 업무</option>
+                    <option value="exercise">▲ 운동</option>
+                    <option value="reading">▣ 독서</option>
+                    <option value="hobby">◉ 취미</option>
+                    <option value="other">● 기타</option>
+                </select>
+            </div>
+
+            <div id="historyList" class="history-list">
+                <!-- 히스토리 아이템이 여기에 동적으로 추가됩니다 -->
+            </div>
+
+            <nav class="bottom-nav">
+                <button class="nav-btn" data-screen="goalScreen" title="홈">
+                    <span class="nav-icon">◎</span>
+                </button>
+                <button class="nav-btn active" data-screen="historyScreen" title="기록">
+                    <span class="nav-icon">◈</span>
+                </button>
+                <button class="nav-btn" data-screen="statsScreen" title="통계">
+                    <span class="nav-icon">◉</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- 통계 화면 -->
+    <div id="statsScreen" class="screen">
+        <div class="container">
+            <h2 class="screen-title">◉ STATS</h2>
+
+            <div class="stats-period">
+                <button class="period-btn active" data-period="day">D</button>
+                <button class="period-btn" data-period="week">W</button>
+                <button class="period-btn" data-period="month">M</button>
+            </div>
+
+            <div class="stats-summary">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalPomodoros">0</div>
+                    <div class="stat-label">회</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTime">0h</div>
+                    <div class="stat-label">시간</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgAchievement">0%</div>
+                    <div class="stat-label">달성률</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="achievementChart"></canvas>
+            </div>
+
+            <nav class="bottom-nav">
+                <button class="nav-btn" data-screen="goalScreen" title="홈">
+                    <span class="nav-icon">◎</span>
+                </button>
+                <button class="nav-btn" data-screen="historyScreen" title="기록">
+                    <span class="nav-icon">◈</span>
+                </button>
+                <button class="nav-btn active" data-screen="statsScreen" title="통계">
+                    <span class="nav-icon">◉</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- 오디오 요소 -->
+    <audio id="alarmSound" preload="auto">
+        <!-- 브라우저 호환성을 위한 기본 알림음 -->
+    </audio>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="db.js?v=5"></script>
+    <script src="app.js?v=5"></script>
+</body>
+</html>
